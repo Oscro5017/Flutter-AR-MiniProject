@@ -19,10 +19,8 @@ class CompareProvider extends ChangeNotifier {
     if (names != null) {
       _compareList.clear();
       for (var name in names) {
-        try {
-          final item = furnitureList.firstWhere((f) => f.name == name);
-          _compareList.add(item);
-        } catch (_) {}
+        final item = findFurniture(name);
+        _compareList.add(item);
       }
       notifyListeners();
     }

@@ -58,10 +58,8 @@ class CartProvider extends ChangeNotifier {
   double get totalPrice {
     double total = 0;
     _items.forEach((name, qty) {
-      try {
-        final furniture = furnitureList.firstWhere((f) => f.name == name);
-        total += furniture.price * qty;
-      } catch (_) {}
+      final furniture = findFurniture(name);
+      total += furniture.price * qty;
     });
     return total;
   }
@@ -70,10 +68,8 @@ class CartProvider extends ChangeNotifier {
     double total = 0;
     _items.forEach((name, qty) {
       if (_selectedItemNames.contains(name)) {
-        try {
-          final furniture = furnitureList.firstWhere((f) => f.name == name);
-          total += furniture.price * qty;
-        } catch (_) {}
+        final furniture = findFurniture(name);
+        total += furniture.price * qty;
       }
     });
     return total;

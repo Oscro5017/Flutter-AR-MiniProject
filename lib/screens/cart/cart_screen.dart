@@ -16,6 +16,9 @@ class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
 
   Widget _buildCartItemImage(String path) {
+    if (path.isEmpty) {
+      return const Icon(Icons.chair, size: 30, color: AppColors.primary);
+    }
     if (path.startsWith('http://') || path.startsWith('https://')) {
       return Image.network(path, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.chair, size: 30));
     } else if (path.startsWith('assets/')) {
@@ -78,18 +81,7 @@ class CartScreen extends StatelessWidget {
             }
 
             final cartItems = cart.itemNames.map((name) {
-              final furniture = furnitureList.firstWhere(
-                (f) => f.name == name,
-                orElse: () => Furniture(
-                  name: name,
-                  subtitle: '',
-                  categories: const ['General'],
-                  price: 0,
-                  image: '',
-                  modelPath: '',
-                  rating: 5,
-                ),
-              );
+              final furniture = findFurniture(name);
               final qty = cart.getQuantity(name);
               final isSelected = cart.isItemSelected(name);
               return {'data': furniture, 'qty': qty, 'selected': isSelected};

@@ -54,6 +54,9 @@ class FurnitureProvider extends ChangeNotifier {
 
   void addFurniture(Furniture item) {
     _items.insert(0, item);
+    if (!customFurnitureRegistry.any((f) => f.name == item.name)) {
+      customFurnitureRegistry.add(item);
+    }
     for (var c in item.categories) {
       if (c.isNotEmpty && !_customCategories.contains(c)) {
         _customCategories.add(c);
@@ -66,6 +69,11 @@ class FurnitureProvider extends ChangeNotifier {
     final index = _items.indexWhere((element) => element.name == originalName);
     if (index != -1) {
       _items[index] = updatedItem;
+      
+      // Update in customFurnitureRegistry
+      customFurnitureRegistry.removeWhere((f) => f.name == originalName);
+      customFurnitureRegistry.add(updatedItem);
+
       for (var c in updatedItem.categories) {
         if (c.isNotEmpty && !_customCategories.contains(c)) {
           _customCategories.add(c);
@@ -77,6 +85,7 @@ class FurnitureProvider extends ChangeNotifier {
 
   void deleteFurniture(String name) {
     _items.removeWhere((element) => element.name == name);
+    customFurnitureRegistry.removeWhere((f) => f.name == name);
     notifyListeners();
   }
 

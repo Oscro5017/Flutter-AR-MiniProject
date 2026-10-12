@@ -19,10 +19,8 @@ class FavoriteProvider extends ChangeNotifier {
     if (names != null) {
       _favorites.clear();
       for (var name in names) {
-        try {
-          final item = furnitureList.firstWhere((f) => f.name == name);
-          _favorites.add(item);
-        } catch (_) {}
+        final item = findFurniture(name);
+        _favorites.add(item);
       }
       notifyListeners();
     }

@@ -66,18 +66,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
 
     final purchasedItems = selectedNames.map((name) {
-      final furniture = furnitureList.firstWhere(
-        (f) => f.name == name,
-        orElse: () => Furniture(
-          name: name,
-          subtitle: '',
-          categories: const ['General'],
-          price: 0,
-          image: '',
-          modelPath: '',
-          rating: 5,
-        ),
-      );
+      final furniture = findFurniture(name);
       return {
         'furniture': furniture,
         'qty': cart.getQuantity(name),
@@ -117,7 +106,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final selectedNames = cart.selectedItemNames;
 
     final items = selectedNames.map((name) {
-      final furniture = furnitureList.firstWhere((f) => f.name == name);
+      final furniture = findFurniture(name);
       final qty = cart.getQuantity(name);
       return {'furniture': furniture, 'qty': qty};
     }).toList();
@@ -383,7 +372,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          // Custom Canvas Vector PromptPay QR Code Mock
           CustomPaint(
             size: const Size(140, 140),
             painter: _MockQrPainter(),
@@ -488,7 +476,6 @@ class _MockQrPainter extends CustomPainter {
     final cellWidth = size.width / 15;
     final cellHeight = size.height / 15;
 
-    // Corner Squares
     void drawFinderPattern(double x, double y) {
       canvas.drawRect(Rect.fromLTWH(x * cellWidth, y * cellHeight, cellWidth * 4, cellHeight * 4), paint);
       final whitePaint = Paint()..color = Colors.white;
@@ -500,7 +487,6 @@ class _MockQrPainter extends CustomPainter {
     drawFinderPattern(11, 0);
     drawFinderPattern(0, 11);
 
-    // Random pattern cells to mimic QR Code
     final mockPattern = [
       [5, 1], [6, 1], [8, 1], [9, 1],
       [5, 3], [7, 3], [9, 3],

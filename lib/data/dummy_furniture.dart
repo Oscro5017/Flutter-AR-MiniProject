@@ -248,7 +248,7 @@ const List<Furniture> furnitureList = [
     modelPath: 'assets/furniture_models/Bookshelf.glb',
     rating: 4.7,
     soldCount: 98,
-    description: 'ชั้นวางหนังสือทรงสูงเปิดกว้าง 7 ชั้น สีขาวออฟไวท์สไตล์มินิมอล',
+    description: 'ตู้หนังสือทรงสูงเปิดกว้าง 7 ชั้น สีขาวออฟไวท์สไตล์มินิมอล',
     dimensions: '80 x 30 x 180 cm',
     material: 'ไม้สังเคราะห์ MDF / เมลามีน',
     weight: '19.0 kg',
@@ -304,7 +304,7 @@ const List<Furniture> furnitureList = [
     modelPath: 'assets/furniture_models/Light_Stand1.glb',
     rating: 4.4,
     soldCount: 130,
-    description: 'โคมไฟตั้งพื้นฐานโลหะสีเทา พร้อมโป๊ะไฟผ้าทรงกรวยสีขาวนุ่มนวล',
+    description: 'โคมไฟตั้งพื้นฐานโลหะสีเทา พร้อมโป๊ะผ้าทรงกรวยสีขาวนุ่มนวล',
     dimensions: '30 x 35 x 150 cm',
     material: 'ฐานโลหะ / โป๊ะผ้าฝ้ายสีขาว',
     weight: '3.8 kg',
@@ -702,3 +702,26 @@ const List<Furniture> furnitureList = [
     weight: '35.0 kg',
   ),
 ];
+
+// Global dynamic furniture registry so custom/admin items are resolved across providers and screens
+List<Furniture> customFurnitureRegistry = [];
+
+Furniture findFurniture(String name) {
+  try {
+    return furnitureList.firstWhere((f) => f.name == name);
+  } catch (_) {
+    try {
+      return customFurnitureRegistry.firstWhere((f) => f.name == name);
+    } catch (_) {
+      return Furniture(
+        name: name,
+        subtitle: '',
+        categories: const ['General'],
+        price: 0,
+        image: '',
+        modelPath: '',
+        rating: 5,
+      );
+    }
+  }
+}
