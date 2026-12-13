@@ -27,6 +27,38 @@ class Furniture {
     this.weight = "",
   });
 
+  factory Furniture.fromJson(Map<String, dynamic> json) {
+    return Furniture(
+      name: json['name'] as String,
+      subtitle: json['subtitle'] as String,
+      categories: List<String>.from(json['categories'] as List),
+      image: json['image'] as String,
+      modelPath: json['modelPath'] as String,
+      price: (json['price'] as num).toDouble(),
+      rating: (json['rating'] as num).toDouble(),
+      soldCount: json['soldCount'] as int,
+      description: json['description'] as String,
+      dimensions: json['dimensions'] as String,
+      material: json['material'] as String,
+      weight: json['weight'] as String,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'subtitle': subtitle,
+        'categories': categories,
+        'image': image,
+        'modelPath': modelPath,
+        'price': price,
+        'rating': rating,
+        'soldCount': soldCount,
+        'description': description,
+        'dimensions': dimensions,
+        'material': material,
+        'weight': weight,
+      };
+
   /// Backward-compatible getter returning primary or joined categories
   String get category => categories.isNotEmpty ? categories.join(' • ') : 'Others';
 

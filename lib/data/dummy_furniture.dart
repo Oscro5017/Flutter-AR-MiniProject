@@ -703,25 +703,23 @@ const List<Furniture> furnitureList = [
   ),
 ];
 
-// Global dynamic furniture registry so custom/admin items are resolved across providers and screens
+// The catalog as the app currently has it, including the admin's changes. Kept by
+// FurnitureProvider so the cart, favourites and compare can look items up by name.
 List<Furniture> customFurnitureRegistry = [];
 
 Furniture findFurniture(String name) {
-  try {
-    return furnitureList.firstWhere((f) => f.name == name);
-  } catch (_) {
-    try {
-      return customFurnitureRegistry.firstWhere((f) => f.name == name);
-    } catch (_) {
-      return Furniture(
-        name: name,
-        subtitle: '',
-        categories: const ['General'],
-        price: 0,
-        image: '',
-        modelPath: '',
-        rating: 5,
-      );
+  for (final list in [customFurnitureRegistry, furnitureList]) {
+    for (final item in list) {
+      if (item.name == name) return item;
     }
   }
+  return Furniture(
+    name: name,
+    subtitle: '',
+    categories: const ['General'],
+    price: 0,
+    image: '',
+    modelPath: '',
+    rating: 5,
+  );
 }

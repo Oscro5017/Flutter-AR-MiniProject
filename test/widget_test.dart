@@ -11,6 +11,7 @@ import '../lib/core/providers/favorite_provider.dart';
 import '../lib/core/providers/compare_provider.dart';
 import '../lib/core/providers/user_provider.dart';
 import '../lib/core/providers/furniture_provider.dart';
+import '../lib/core/providers/budget_provider.dart';
 
 void main() {
   testWidgets('App smoke test', (WidgetTester tester) async {
@@ -26,11 +27,14 @@ void main() {
           ChangeNotifierProvider(create: (_) => CartProvider()),
           ChangeNotifierProvider(create: (_) => FavoriteProvider()),
           ChangeNotifierProvider(create: (_) => CompareProvider()),
+          ChangeNotifierProvider(create: (_) => BudgetProvider()),
         ],
         child: const ARInteriorApp(),
       ),
     );
 
     expect(find.byType(ARInteriorApp), findsOneWidget);
+    // Let the splash screen timer finish.
+    await tester.pump(const Duration(seconds: 5));
   });
 }

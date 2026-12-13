@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/providers/furniture_provider.dart';
+import '../../core/utils/persist_file.dart';
 import '../../models/furniture_model.dart';
 
 class AddEditFurnitureScreen extends StatefulWidget {
@@ -125,8 +127,13 @@ class _AddEditFurnitureScreenState extends State<AddEditFurnitureScreen> {
           }
           return;
         }
+        final saved = await persistPickedFile(
+          path,
+          await getApplicationDocumentsDirectory(),
+        );
+        if (!mounted) return;
         setState(() {
-          _modelPathController.text = path;
+          _modelPathController.text = saved;
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -149,8 +156,13 @@ class _AddEditFurnitureScreenState extends State<AddEditFurnitureScreen> {
         type: FileType.image,
       );
       if (result != null && result.files.single.path != null) {
+        final saved = await persistPickedFile(
+          result.files.single.path!,
+          await getApplicationDocumentsDirectory(),
+        );
+        if (!mounted) return;
         setState(() {
-          _imageController.text = result.files.single.path!;
+          _imageController.text = saved;
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

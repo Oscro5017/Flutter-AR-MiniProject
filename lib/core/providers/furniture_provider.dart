@@ -1,8 +1,52 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../data/dummy_furniture.dart';
 import '../../models/furniture_model.dart';
 
 class FurnitureProvider extends ChangeNotifier {
+  static const String _storageKey = 'furniture_catalog';
+
+  /// Without preferences (as in some tests) changes last only for this run.
+  final SharedPreferences? _prefs;
+
+  FurnitureProvider([this._prefs]) {
+    _load();
+    customFurnitureRegistry = List.of(_items);
+  }
+
+  // The whole catalog is saved once the admin changes anything, so from then on
+  // edits to dummy_furniture.dart need the app's data cleared to show up.
+  void _load() {
+    final saved = _prefs?.getString(_storageKey);
+    if (saved == null) return;
+    try {
+      final data = jsonDecode(saved) as Map<String, dynamic>;
+      final items = (data['items'] as List)
+          .map((e) => Furniture.fromJson(e as Map<String, dynamic>))
+          .toList();
+      final categories = List<String>.from(data['categories'] as List);
+      _items
+        ..clear()
+        ..addAll(items);
+      _customCategories
+        ..clear()
+        ..addAll(categories);
+    } catch (e) {
+      debugPrint('Error loading catalog: $e');
+    }
+  }
+
+  void _commit() {
+    customFurnitureRegistry = List.of(_items);
+    _prefs?.setString(
+      _storageKey,
+      jsonEncode({'items': _items, 'categories': _customCategories}),
+    );
+    notifyListeners();
+  }
+
   final List<Furniture> _items = List.from(furnitureList);
 
   final List<String> _customCategories = [
@@ -54,46 +98,38 @@ class FurnitureProvider extends ChangeNotifier {
 
   void addFurniture(Furniture item) {
     _items.insert(0, item);
-    if (!customFurnitureRegistry.any((f) => f.name == item.name)) {
-      customFurnitureRegistry.add(item);
-    }
     for (var c in item.categories) {
       if (c.isNotEmpty && !_customCategories.contains(c)) {
         _customCategories.add(c);
       }
     }
-    notifyListeners();
+    _commit();
   }
 
   void updateFurniture(String originalName, Furniture updatedItem) {
     final index = _items.indexWhere((element) => element.name == originalName);
     if (index != -1) {
       _items[index] = updatedItem;
-      
-      // Update in customFurnitureRegistry
-      customFurnitureRegistry.removeWhere((f) => f.name == originalName);
-      customFurnitureRegistry.add(updatedItem);
 
       for (var c in updatedItem.categories) {
         if (c.isNotEmpty && !_customCategories.contains(c)) {
           _customCategories.add(c);
         }
       }
-      notifyListeners();
+      _commit();
     }
   }
 
   void deleteFurniture(String name) {
     _items.removeWhere((element) => element.name == name);
-    customFurnitureRegistry.removeWhere((f) => f.name == name);
-    notifyListeners();
+    _commit();
   }
 
   void addCategory(String category) {
     final trimmed = category.trim();
     if (trimmed.isNotEmpty && !_customCategories.contains(trimmed)) {
       _customCategories.add(trimmed);
-      notifyListeners();
+      _commit();
     }
   }
 
@@ -114,7 +150,7 @@ class FurnitureProvider extends ChangeNotifier {
         _items[i] = _items[i].copyWith(categories: newCats);
       }
     }
-    notifyListeners();
+    _commit();
   }
 
   void deleteCategory(String categoryName) {
@@ -129,6 +165,6 @@ class FurnitureProvider extends ChangeNotifier {
         _items[i] = _items[i].copyWith(categories: newCats);
       }
     }
-    notifyListeners();
+    _commit();
   }
 }
