@@ -45,8 +45,3 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Large furniture assets are stored outside GitHub.
-/assets/furniture_models/**
-!/assets/furniture_models/.gitkeep
-/assets/images/furniture/**
-!/assets/images/furniture/.gitkeep

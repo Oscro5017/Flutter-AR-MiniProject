@@ -27,6 +27,7 @@
 - **Role Switch at Login:** สลับโหมดการใช้งานระหว่าง **General User** และ **System Admin** ได้จากหน้าล็อกอิน
 - **Admin Dashboard (`/admin`):** ค้นหารายการสินค้าในระบบ, ลบสินค้า, และจัดการเพิ่ม/แก้ไข/ลบหมวดหมู่สินค้าแบบเรียลไทม์
 - **Add/Edit Product Form (`/admin/add-edit`):** เพิ่มสินค้าใหม่โดยสามารถกดเลือกไฟล์โมเดล 3D (`.glb`) และไฟล์รูปภาพพรีวิว (`.png`) จากหน่วยความจำเครื่องมือถือได้โดยตรงผ่าน **File Picker**
+- **บันทึกถาวร:** สินค้าและหมวดหมู่ที่ Admin เพิ่ม แก้ไข หรือลบ ถูกเก็บไว้ในเครื่อง ปิดแอปแล้วเปิดใหม่ยังอยู่ (เมื่อมีการแก้ไขแล้ว การเปลี่ยน `dummy_furniture.dart` จะเห็นผลหลังล้างข้อมูลแอป)
 
 ### 5. 🌓 Theme & UI/UX Design
 - **Soft Light / Dark Mode:** รองรับการสลับธีมสว่างและธีมมืด พร้อมบันทึกสถานะการตั้งค่าถาวรด้วย `SharedPreferences`
@@ -89,31 +90,23 @@ ar_furniture/
 ## 🚀 วิธีการติดตั้งและตั้งค่าโปรเจกต์ (Setup Instructions)
 
 ### 1. ความต้องการของระบบ (Prerequisites)
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) เวอร์ชั่น 3.22.0 ขึ้นไป
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) เวอร์ชั่น 3.44.0 ขึ้นไป (Dart 3.12.2 ขึ้นไป) โปรเจกต์ทดสอบด้วย 3.47.7
 - [Android Studio](https://developer.android.com/studio) หรือ VS Code
 - [JDK 17 หรือ JDK 21](https://www.oracle.com/java/technologies/downloads/)
 - อุปกรณ์ Android จริง (แนะนำสำหรับการทดสอบ AR ผ่านกล้อง) หรือ Android Emulator
 
-### ไฟล์โมเดลและรูปภาพจาก Google Drive
+### ไฟล์โมเดลและรูปภาพ
 
-เพื่อให้ repository บน GitHub มีขนาดเหมาะสม ไฟล์โมเดล `.glb` และรูปภาพสินค้าใน `assets/furniture_models/` และ `assets/images/furniture/` จะไม่ถูกเก็บใน GitHub
-
-ดาวน์โหลด assets ได้ที่ [Google Drive](https://drive.google.com/file/d/1iYVf4g0utEQWfR9GPdB-db0NneXSyMI1/view?usp=sharing)
-
-ก่อนรันแอป ให้ดาวน์โหลดไฟล์จาก Google Drive แล้ววางไฟล์ทั้งหมดในโฟลเดอร์เดิม โดยคงชื่อไฟล์และโครงสร้างโฟลเดอร์ไว้:
-- โมเดล `.glb` ใน `assets/furniture_models/`
-- รูปภาพสินค้า `.png` ใน `assets/images/furniture/`
-
-หากไม่มีไฟล์เหล่านี้ แอปอาจ build ได้ แต่หน้าสินค้าและตัวแสดงโมเดล 3D จะไม่มีสื่อประกอบ
+โมเดล 3D (`assets/furniture_models/`) และรูปสินค้า (`assets/images/furniture/`) รวมอยู่ใน repository แล้ว clone แล้วรันได้เลย ไม่ต้องดาวน์โหลดเพิ่ม
 
 ### 2. ขั้นตอนการ Clone และ Run โปรเจกต์
 
 ```bash
 # 1. Clone โปรเจกต์มาจาก GitHub
-git clone https://github.com/your-username/ar_furniture.git
+git clone https://github.com/Oscro5017/Flutter-AR-MiniProject.git
 
 # 2. เข้าสู่โฟลเดอร์โปรเจกต์
-cd ar_furniture
+cd Flutter-AR-MiniProject
 
 # 3. ดาวน์โหลด Packages & Dependencies
 flutter pub get

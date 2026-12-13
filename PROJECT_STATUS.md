@@ -12,9 +12,5 @@
 - Clean compilation with 0 errors and 0 warnings in app code.
 
 ## GitHub Packaging
-- Configured Git to exclude furniture `.glb` models and product preview images; `.gitkeep` files preserve the required asset directories.
+- Furniture `.glb` models and product images are tracked in Git, so a clone runs without extra downloads.
 - Excluded generated Android build output from GitHub.
-- Added README setup instructions to restore these files from Google Drive before running the complete app.
-- Added the Google Drive download link for the model and image assets to the README.
-- No asset files were deleted or moved. This workspace does not currently contain Git repository metadata, so Git tracking state and ignore rules could not be verified with Git commands.
-- Current `flutter analyze` reported 61 info-level lint notices and no errors; it exited with code 1 because of those notices.
