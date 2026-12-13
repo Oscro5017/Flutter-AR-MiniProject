@@ -179,9 +179,11 @@ class CompareScreen extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    val, 
-                    style: TextStyle(color: AppColors.getTextSecondary(context), fontSize: 13),
+                  Flexible(
+                    child: Text(
+                      val,
+                      style: TextStyle(color: AppColors.getTextSecondary(context), fontSize: 13),
+                    ),
                   ),
                   if (isRating) ...[
                     const SizedBox(width: 4),

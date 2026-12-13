@@ -219,13 +219,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
           color: Colors.redAccent.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: ListTile(
-          leading: const Icon(Icons.logout, color: Colors.redAccent),
-          title: const Text("Sign Out", style: TextStyle(color: Colors.redAccent, fontSize: 16, fontWeight: FontWeight.bold)),
-          onTap: () {
-            userProvider.logout();
-            context.go("/login");
-          },
+        child: Material(
+          type: MaterialType.transparency,
+          child: ListTile(
+            leading: const Icon(Icons.logout, color: Colors.redAccent),
+            title: const Text("Sign Out", style: TextStyle(color: Colors.redAccent, fontSize: 16, fontWeight: FontWeight.bold)),
+            onTap: () {
+              userProvider.logout();
+              context.go("/login");
+            },
+          ),
         ),
       ),
     ];
@@ -264,18 +267,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
         borderRadius: BorderRadius.circular(12),
         border: badgeColor != null ? Border.all(color: badgeColor, width: 1.5) : null,
       ),
-      child: ListTile(
-        leading: Icon(icon, color: badgeColor ?? AppColors.getTextSecondary(context)),
-        title: Text(
-          title,
-          style: TextStyle(
-            color: badgeColor ?? AppColors.getTextPrimary(context),
-            fontSize: 16,
-            fontWeight: badgeColor != null ? FontWeight.bold : FontWeight.normal,
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          leading: Icon(icon, color: badgeColor ?? AppColors.getTextSecondary(context)),
+          title: Text(
+            title,
+            style: TextStyle(
+              color: badgeColor ?? AppColors.getTextPrimary(context),
+              fontSize: 16,
+              fontWeight: badgeColor != null ? FontWeight.bold : FontWeight.normal,
+            ),
           ),
+          trailing: Icon(Icons.chevron_right, color: AppColors.getTextSecondary(context).withValues(alpha: 0.3)),
+          onTap: onTap,
         ),
-        trailing: Icon(Icons.chevron_right, color: AppColors.getTextSecondary(context).withValues(alpha: 0.3)),
-        onTap: onTap,
       ),
     );
   }

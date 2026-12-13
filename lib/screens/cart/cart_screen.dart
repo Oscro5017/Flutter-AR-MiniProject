@@ -38,6 +38,8 @@ class CartScreen extends StatelessWidget {
       decoration: AppColors.backgroundDecoration(context),
       child: Scaffold(
         backgroundColor: Colors.transparent,
+        // No text fields here; a dialog's keyboard must not squeeze the page behind it.
+        resizeToAvoidBottomInset: false,
         appBar: AppBar(
           title: const Text("My Cart"),
           backgroundColor: Colors.transparent,

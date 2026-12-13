@@ -103,23 +103,37 @@ class _CatalogScreenState extends State<CatalogScreen> {
           },
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final isLandscape = constraints.maxWidth > 600;
-              final crossAxisCount = isLandscape ? 3 : 2;
-              final childAspectRatio = isLandscape ? 1.0 : 0.68;
-  
+              final screen = MediaQuery.sizeOf(context);
+              final isWide = constraints.maxWidth > 600;
+              // Turned sideways there is width to spare and little height.
+              final isLandscape = isWide && screen.width > screen.height;
+              final crossAxisCount = isLandscape
+                  ? (constraints.maxWidth / 250).floor()
+                  : (isWide ? 3 : 2);
+              final childAspectRatio = isLandscape ? 0.8 : (isWide ? 1.0 : 0.68);
+              final searchBar = AppSearchBar(
+                onChanged: (value) {
+                  setState(() {
+                    _searchQuery = value;
+                  });
+                },
+              );
+
               return CustomScrollView(
                 slivers: [
-                  // 1. Search Bar
+                  // 1. Search bar, sharing its row with the budget in landscape
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                     sliver: SliverToBoxAdapter(
-                      child: AppSearchBar(
-                        onChanged: (value) {
-                          setState(() {
-                            _searchQuery = value;
-                          });
-                        },
-                      ),
+                      child: isLandscape
+                          ? Row(
+                              children: [
+                                Expanded(child: searchBar),
+                                const SizedBox(width: 16),
+                                const Expanded(child: BudgetTrackerWidget()),
+                              ],
+                            )
+                          : searchBar,
                     ),
                   ),
 
@@ -129,12 +143,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   ),
 
                   // 3. Budget Tracker
-                  const SliverPadding(
-                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    sliver: SliverToBoxAdapter(
-                      child: BudgetTrackerWidget(),
+                  if (!isLandscape)
+                    const SliverPadding(
+                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      sliver: SliverToBoxAdapter(
+                        child: BudgetTrackerWidget(),
+                      ),
                     ),
-                  ),
 
                   // 4. Furniture Grid
                   filteredList.isEmpty 

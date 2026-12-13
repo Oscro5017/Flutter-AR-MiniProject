@@ -59,38 +59,41 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   style: TextStyle(color: AppColors.getTextSecondary(context), fontSize: 12),
                 ),
                 const SizedBox(height: 16),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 300),
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: categories.length,
-                    itemBuilder: (context, index) {
-                      final cat = categories[index];
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        decoration: BoxDecoration(
-                          color: AppColors.getSurface(context),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: ListTile(
-                          dense: true,
-                          title: Text(cat, style: TextStyle(color: AppColors.getTextPrimary(context), fontWeight: FontWeight.w600)),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.edit, size: 18, color: AppColors.primary),
-                                onPressed: () => _promptRenameCategory(context, p, cat),
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.delete_outline, size: 18, color: Colors.redAccent),
-                                onPressed: () => _confirmDeleteCategory(context, p, cat),
-                              ),
-                            ],
+                // Flexible lets the list shrink when the screen is short (landscape).
+                Flexible(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 300),
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: categories.length,
+                      itemBuilder: (context, index) {
+                        final cat = categories[index];
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          decoration: BoxDecoration(
+                            color: AppColors.getSurface(context),
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                        ),
-                      );
-                    },
+                          child: ListTile(
+                            dense: true,
+                            title: Text(cat, style: TextStyle(color: AppColors.getTextPrimary(context), fontWeight: FontWeight.w600)),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  icon: const Icon(Icons.edit, size: 18, color: AppColors.primary),
+                                  onPressed: () => _promptRenameCategory(context, p, cat),
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.delete_outline, size: 18, color: Colors.redAccent),
+                                  onPressed: () => _confirmDeleteCategory(context, p, cat),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ],
@@ -227,29 +230,60 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   item.subtitle.toLowerCase().contains(q);
             }).toList();
 
-            return Column(
-              children: [
-                _buildHeaderStats(context, allItems.length, provider.editableCategories.length, provider),
-                _buildAddFurnitureButton(context),
-                _buildSearchBar(context),
-                Expanded(
-                  child: filteredItems.isEmpty
-                      ? Center(
-                          child: Text(
-                            "ไม่พบรายการสินค้าที่ค้นหา",
-                            style: TextStyle(color: AppColors.getTextSecondary(context)),
-                          ),
+            final header = [
+              _buildHeaderStats(context, allItems.length, provider.editableCategories.length, provider),
+              _buildAddFurnitureButton(context),
+              _buildSearchBar(context),
+            ];
+            final emptyMessage = Center(
+              child: Text(
+                "ไม่พบรายการสินค้าที่ค้นหา",
+                style: TextStyle(color: AppColors.getTextSecondary(context)),
+              ),
+            );
+            Widget tileAt(BuildContext context, int index) =>
+                _buildFurnitureAdminTile(context, filteredItems[index], provider);
+            const listPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
+
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                // On short screens (landscape phone, keyboard open) the header
+                // scrolls with the list instead of staying fixed above it.
+                if (constraints.maxHeight < 500) {
+                  return CustomScrollView(
+                    slivers: [
+                      SliverList.list(children: header),
+                      if (filteredItems.isEmpty)
+                        SliverPadding(
+                          padding: listPadding,
+                          sliver: SliverToBoxAdapter(child: emptyMessage),
                         )
-                      : ListView.builder(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          itemCount: filteredItems.length,
-                          itemBuilder: (context, index) {
-                            final item = filteredItems[index];
-                            return _buildFurnitureAdminTile(context, item, provider);
-                          },
+                      else
+                        SliverPadding(
+                          padding: listPadding,
+                          sliver: SliverList.builder(
+                            itemCount: filteredItems.length,
+                            itemBuilder: tileAt,
+                          ),
                         ),
-                ),
-              ],
+                    ],
+                  );
+                }
+                return Column(
+                  children: [
+                    ...header,
+                    Expanded(
+                      child: filteredItems.isEmpty
+                          ? emptyMessage
+                          : ListView.builder(
+                              padding: listPadding,
+                              itemCount: filteredItems.length,
+                              itemBuilder: tileAt,
+                            ),
+                    ),
+                  ],
+                );
+              },
             );
           },
         ),
